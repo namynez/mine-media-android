@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      testkey:
+        description: '빌드 시험용 임시 키 (설치용 아님)'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -47,7 +52,14 @@ jobs:
       - name: 서명 키
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE }}
+          TESTKEY: ${{ inputs.testkey }}
         run: |
+          if [ "$TESTKEY" = "true" ]; then # 빌드가 되는지만 보는 시험: 임시 키 (이 APK는 기존 앱 위에 설치되지 않음)
+            mkdir -p keystore
+            keytool -genkeypair -keystore keystore/test.jks -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 -validity 30 -storepass testtest -keypass testtest -dname "CN=test" >/dev/null 2>&1
+            printf 'storeFile=test.jks\nstorePassword=testtest\nkeyAlias=t\nkeyPassword=testtest\n' > keystore/keystore.properties
+            exit 0
+          fi
           if [ -z "$KS" ]; then echo "::error::저장소 Secrets 에 ANDROID_KEYSTORE 가 없습니다"; exit 1; fi
           mkdir -p keystore
           echo "$KS" | tr -d '\r\n ' | base64 -d > /tmp/ks.zip
@@ -72,6 +84,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk
+          name: ${{ inputs.testkey && 'TEST-not-for-install' || 'android-apk' }}
           path: out/*.apk
           retention-days: 30
