@@ -86,10 +86,11 @@ jobs:
           ls -la out
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true # 계정 보관 공간이 차도 가지 올리기는 계속 (12-24)
         with:
           name: ${{ inputs.testkey && 'TEST-not-for-install' || 'android-apk' }}
           path: out/*.apk
-          retention-days: 30
+          retention-days: 3
 
       # 받기 쉽게: 'apk' 가지에 이번 APK 만 (매번 덮어씀, 기록이 쌓이지 않음)
       - name: apk 가지에 올리기
