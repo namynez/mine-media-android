@@ -571,7 +571,7 @@ const FolderPicker = {
 const Preview = {
   gen: 0, el: null,
   can(el, it) {
-    return S.hoverPreview !== false && it && it.id && !it.upcoming && it.type !== 'channel' && it.type !== 'playlist'
+    return S.hoverPreview !== false && !bmActive() && it && it.id && !it.upcoming && it.type !== 'channel' && it.type !== 'playlist'
       && (el.classList.contains('card') || el.classList.contains('row') || el.classList.contains('short')) && !el.classList.contains('offRow');
   },
   async start(el, it) {
