@@ -97,6 +97,11 @@ jobs:
         if: ${{ !inputs.testkey }}
         run: |
           cd out
+          # GitHub 는 한 파일 100MB 까지 → 큰 APK(TubeDeck: Firefox 엔진 포함)는 90MB 조각으로 (받을 때 cat 으로 이어 붙임: name.apk.part00 …)
+          for f in *.apk; do
+            if [ $(stat -c %s "$f") -gt 95000000 ]; then split -b 90m -d "$f" "$f.part" && sha256sum "$f" > "$f.sha256" && rm "$f"; fi
+          done
+          ls -la
           git init -q -b apk
           git -c user.name=github-actions -c user.email=actions@github.com add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK ${GITHUB_SHA::7}"
